@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeLearn - Free Demo Trading</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f172a;color:white;margin:0;padding:15px}
+h1{text-align:center;color:#22c55e}
+.card{background:#1e293b;border-radius:15px;padding:15px;margin:12px 0}
+button{padding:12px 20px;border:none;border-radius:10px;font-size:16px;cursor:pointer;margin:5px}
+.buy{background:#22c55e;color:white}
+.sell{background:#ef4444;color:white}
+.asset{background:#334155;color:white}
+.asset.active{background:#22c55e}
+input{padding:12px;border-radius:10px;border:none;width:120px;font-size:16px}
+canvas{width:100%;background:#020617;border-radius:10px}
+.big{font-size:26px;font-weight:bold}
+.up{color:#22c55e}.down{color:#ef4444}
+</style>
+</head>
+<body>
+<h1>📈 TradeLearn</h1>
+<p style="text-align:center">Free demo trading. No real money.</p>
+
+<div class="card">
+<div>💰 Balance: <span class="big" id="balance">$10000</span></div>
+<div>📊 Portfolio value: <span id="portfolio">$10000</span></div>
+<div id="profit"></div>
+</div>
+
+<div class="card" id="assets"></div>
+
+<div class="card">
+<div class="big" id="price"></div>
+<canvas id="chart" height="180"></canvas>
+</div>
+
+<div class="card">
+Amount $ <input id="amount" type="number" value="100">
+<br>
+<button class="buy" onclick="trade('buy')">BUY</button>
+<button class="sell" onclick="trade('sell')">SELL</button>
+<div id="holding"></div>
+<div id="msg"></div>
+</div>
+
+<div class="card">
+<h3>Your holdings</h3>
+<div id="holdings">Nothing yet</div>
+<button onclick="resetAll()">Reset account</button>
+</div>
+
+<script>
+let balance = 10000;
+let assets = {
+  BTC:{name:"Bitcoin", price:97000, history:[], holding:0},
+  ETH:{name:"Ethereum", price:3400, history:[], holding:0},
+  GOLD:{name:"Gold", price:2650, history:[], holding:0},
+  EUR:{name:"Euro / USD", price:1.08, history:[], holding:0}
+};
+let current = "BTC";
+for(let k in assets){
+  for(let i=0;i<40;i++){
+    assets[k].price *= 1 + (Math.random()-0.5)*0.004;
+    assets[k].history.push(assets[k].price);
+  }
+}
+function fmt(n){ return "$" + n.toFixed(2); }
+function drawAssets(){
+  let html = "";
+  for(let k in assets){
+    html += `<button class="asset ${k==current?'active':''}" onclick="current='${k}';update()">${k}<br>${fmt(assets[k].price)}</button>`;
+  }
+  document.getElementById("assets").innerHTML = html;
+}
+function drawChart(){
+  let c = document.getElementById("chart"), ctx = c.getContext("2d");
+  c.width = c.offsetWidth;
+  let h = assets[current].history;
+  let min = Math.min(...h), max = Math.max(...h);
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.beginPath();
+  ctx.strokeStyle = h[h.length-1] >= h[0] ? "#22c55e" : "#ef4444";
+  ctx.lineWidth = 3;
+  h.forEach((p,i)=>{
+    let x = i/(h.length-1)*c.width;
+    let y = c.height - (p-min)/(max-min || 1)*(c.height-20) - 10;
+    i==0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+}
+function portfolioValue(){
+  let total = balance;
+  for(let k in assets) total += assets[k].holding * assets[k].price;
+  return total;
+}
+function update(){
+  drawAssets(); drawChart();
+  let a = assets[current];
+  let change = a.history[a.history.length-1] - a.history[a.history.length-2];
+  document.getElementById("price").innerHTML =
+    `${a.name}: ${fmt(a.price)} <span class="${change>=0?'up':'down'}">${change>=0?'▲':'▼'}</span>`;
+  document.getElementById("balance").innerText = fmt(balance);
+  let pv = portfolioValue();
+  document.getElementById("portfolio").innerText = fmt(pv);
+  let p = pv - 10000;
+  document.getElementById("profit").innerHTML =
+    `Profit/Loss: <span class="${p>=0?'up':'down'}">${fmt(p)}</span>`;
+  document.getElementById("holding").innerText =
+    `You own: ${a.holding.toFixed(6)} ${current} (${fmt(a.holding*a.price)})`;
+  let lines = [];
+  for(let k in assets){
+    if(assets[k].holding > 0) lines.push(`${k}: ${assets[k].holding.toFixed(6)} = ${fmt(assets[k].holding*assets[k].price)}`);
+  }
+  document.getElementById("holdings").innerHTML = lines.length ? lines.join("<br>") : "Nothing yet";
+}
+function trade(type){
+  let amount = parseFloat(document.getElementById("amount").value);
+  let a = assets[current];
+  let msg = document.getElementById("msg");
+  if(!amount || amount <= 0){ msg.innerText = "Enter an amount"; return; }
+  if(type == "buy"){
+    if(amount > balance){ msg.innerText = "Not enough balance"; return; }
+    balance -= amount;
+    a.holding += amount / a.price;
+    msg.innerText = `Bought ${current} for ${fmt(amount)}`;
+  } else {
+    let qty = amount / a.price;
+    if(qty > a.holding){ msg.innerText = "You don't own that much"; return; }
+    a.holding -= qty;
+    balance += amount;
+    msg.innerText = `Sold ${current} for ${fmt(amount)}`;
+  }
+  update();
+}
+function resetAll(){
+  balance = 10000;
+  for(let k in assets) assets[k].holding = 0;
+  update();
+}
+setInterval(()=>{
+  for(let k in assets){
+    assets[k].price *= 1 + (Math.random()-0.495)*0.003;
+    assets[k].history.push(assets[k].price);
+    if(assets[k].history.length > 60) assets[k].history.shift();
+  }
+  update();
+}, 2000);
+update();
+</script>
+</body>
+</html>
