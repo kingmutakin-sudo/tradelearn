@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse}td{padding:11px 4px;border-bottom:1px 
 <div id="loginBox"><button class="white" onclick="googleLogin()">G &nbsp; Gmail দিয়া লগইন করো</button></div>
 <div id="userBox"><img id="userPhoto"><div style="flex:1"><b id="userName"></b><br><small id="userEmail" class="small"></small></div>
 <button class="red" onclick="googleLogout()">বাইর হও</button></div>
-<p id="user"></p></div>
+<p id="user"></p><p id="saveStatus" class="small"></p></div>
 <div class="card hero">💰 Total Balance<h2>$<span id="bal"></span></h2><div class="grid">
 <div class="stat">Portfolio<br><b>$<span id="port"></span></b></div><div class="stat">Profit / Loss<br><b id="pl"></b></div>
 <div class="stat">⭐ Level <b id="level"></b></div><div class="stat">🏅 Points <b id="points"></b></div></div></div>
@@ -62,6 +62,7 @@ table{width:100%;border-collapse:collapse}td{padding:11px 4px;border-bottom:1px 
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyCYpf5tFHuZtPoWOMIc4Eu84PasbRHwV9s",
@@ -72,21 +73,44 @@ firebase.initializeApp({
   appId:"1:703926378775:web:5140fdec6ba844aa18d752",
   measurementId:"G-ST02V4TS1B"
 });
-const auth=firebase.auth();
-function googleLogin(){
-  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
-  .catch(e=>alert(e.message));
-}
+const auth=firebase.auth(), db=firebase.firestore();
+let currentUser=null, cloudReady=false, saveTimer=null;
+function googleLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message))}
 function googleLogout(){auth.signOut()}
-auth.onAuthStateChanged(u=>{
+function saveCloud(){
+  if(!currentUser||!cloudReady)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    try{
+      await db.collection('users').doc(currentUser.uid).set({
+        name:S.name,email:currentUser.email,photo:currentUser.photoURL,
+        bal:S.bal,hold:S.hold,hist:S.hist.slice(0,50),points:S.points,
+        portfolio:portfolio(),updatedAt:Date.now()
+      },{merge:true});
+      document.getElementById('saveStatus').textContent='☁️ Gmail এ সেভ হইছে';
+    }catch(e){document.getElementById('saveStatus').textContent='❌ সেভ হয় নাই: '+e.message}
+  },800);
+}
+auth.onAuthStateChanged(async u=>{
+  currentUser=u; cloudReady=false;
   document.getElementById('loginBox').style.display=u?'none':'block';
   document.getElementById('userBox').style.display=u?'flex':'none';
   if(u){
-    S.name=u.displayName||'Trader';
     document.getElementById('userName').textContent=u.displayName;
     document.getElementById('userEmail').textContent=u.email;
     document.getElementById('userPhoto').src=u.photoURL||'';
-  }else{S.name=''}
+    document.getElementById('saveStatus').textContent='⏳ Gmail থাইকা ডাটা আনতেছি...';
+    try{
+      let doc=await db.collection('users').doc(u.uid).get();
+      if(doc.exists){
+        let d=doc.data();
+        S={bal:d.bal??10000,hold:d.hold||{},hist:d.hist||[],points:d.points||0,name:u.displayName};
+      }else{
+        S.name=u.displayName;
+      }
+    }catch(e){alert('ডাটা আনা যায় নাই: '+e.message);S.name=u.displayName}
+    cloudReady=true;
+  }else{S.name='';document.getElementById('saveStatus').textContent=''}
   render();
 });
 function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'google_translate_element')}
@@ -125,8 +149,8 @@ $('hist').innerHTML=S.hist.length?S.hist.slice(0,12).map(x=>`<p class="small">${
 let b=[['🥇 Rahim',12400],['🥈 Karim',11200],['⭐ '+(S.name||'You'),port],['Sakib',9800]].sort((a,b)=>b[1]-a[1]);
 $('board').innerHTML='<table>'+b.map((x,i)=>`<tr><td>${i+1}. ${x[0]}</td><td style="text-align:right"><b>$${money(x[1])}</b></td></tr>`).join('')+'</table>';
 $('user').textContent=S.name?'✅ Welcome, '+S.name:'';
-localStorage.setItem('tl',JSON.stringify(S))}
-function trade(d){let a=+$('amt').value;if(!a)return alert('Write amount');
+localStorage.setItem('tl',JSON.stringify(S));saveCloud()}
+function trade(d){if(!currentUser)return alert('আগে Gmail দিয়া লগইন করো');let a=+$('amt').value;if(!a)return alert('Write amount');
 if(d>0){if(a>S.bal)return alert('Low balance');S.bal-=a;S.hold[cur.s]=(S.hold[cur.s]||0)+a/cur.p;S.hist.unshift('🟢 BUY '+cur.s+' $'+a)}
 else{if(a>(S.hold[cur.s]||0)*cur.p)return alert('Not enough '+cur.s);S.hold[cur.s]-=a/cur.p;S.bal+=a;S.hist.unshift('🔴 SELL '+cur.s+' $'+a)}
 S.points+=10;render();alert('✅ Done!')}
