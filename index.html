@@ -25,6 +25,8 @@ table{width:100%;border-collapse:collapse}td{padding:11px 4px;border-bottom:1px 
 .nav{position:fixed;left:12px;right:12px;bottom:12px;max-width:700px;margin:auto;display:flex;background:#020617dd;padding:10px;border-radius:24px;z-index:9}
 .nav button{flex:1;background:transparent;color:#fff;font-size:13px}.badge{background:#22c55e;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800}
 #userBox{display:none;align-items:center;gap:10px}#userPhoto{width:44px;height:44px;border-radius:50%}
+.rankPhoto{width:32px;height:32px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.me{background:#22c55e33}
 </style></head><body><div class="wrap">
 <div class="logo"><h1>📈 Trade<span>Learn</span></h1><p>Free demo trading. 250+ coins. No real money.</p></div>
 <div class="card"><h3>🌍 Choose Language / ভাষা বাছো</h3><div id="google_translate_element"></div>
@@ -50,7 +52,8 @@ table{width:100%;border-collapse:collapse}td{padding:11px 4px;border-bottom:1px 
 <p id="own" class="small"></p></div>
 <div class="card"><h3>📦 My Holdings</h3><div id="hold"></div></div>
 <div class="card"><h3>🧾 History</h3><div id="hist"></div></div>
-<div class="card"><h3>🏆 Leaderboard</h3><div id="board"></div></div>
+<div class="card"><h3>🏆 Leaderboard</h3><div id="board"><p class="small">লগইন করলে সবার র‍্যাংক দেখাইবে</p></div>
+<br><button class="gray" style="width:100%" onclick="loadBoard()">🔄 র‍্যাংক আবার দেখো</button></div>
 <div class="card"><h3>📚 Learn Trading</h3><p class="small">Buy low, sell high. Green means price up, red means price down. Never put all money in one coin.</p>
 <h4>🎯 Quiz: Buy low, sell high means?</h4><div class="row"><button class="gray" onclick="quiz(1)">Profit</button><button class="gray" onclick="quiz(0)">Loss</button></div><p id="quizRes"></p></div>
 <div class="card"><h3>📰 News</h3><p class="small">Check chart before buying. Learning site only, not real money advice.</p></div>
@@ -74,22 +77,34 @@ firebase.initializeApp({
   measurementId:"G-ST02V4TS1B"
 });
 const auth=firebase.auth(), db=firebase.firestore();
-let currentUser=null, cloudReady=false, saveTimer=null;
+let currentUser=null, cloudReady=false;
 function googleLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message))}
 function googleLogout(){auth.signOut()}
-function saveCloud(){
+async function saveCloud(){
   if(!currentUser||!cloudReady)return;
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
-    try{
-      await db.collection('users').doc(currentUser.uid).set({
-        name:S.name,email:currentUser.email,photo:currentUser.photoURL,
-        bal:S.bal,hold:S.hold,hist:S.hist.slice(0,50),points:S.points,
-        portfolio:portfolio(),updatedAt:Date.now()
-      },{merge:true});
-      document.getElementById('saveStatus').textContent='☁️ Gmail এ সেভ হইছে';
-    }catch(e){document.getElementById('saveStatus').textContent='❌ সেভ হয় নাই: '+e.message}
-  },800);
+  try{
+    await db.collection('users').doc(currentUser.uid).set({
+      name:S.name,email:currentUser.email,photo:currentUser.photoURL,
+      bal:S.bal,hold:S.hold,hist:S.hist.slice(0,50),points:S.points,
+      portfolio:portfolio(),updatedAt:Date.now()
+    },{merge:true});
+    document.getElementById('saveStatus').textContent='☁️ Gmail এ সেভ হইছে';
+    loadBoard();
+  }catch(e){document.getElementById('saveStatus').textContent='❌ সেভ হয় নাই: '+e.message}
+}
+async function loadBoard(){
+  let board=document.getElementById('board');
+  if(!currentUser){board.innerHTML='<p class="small">লগইন করলে সবার র‍্যাংক দেখাইবে</p>';return}
+  try{
+    let snap=await db.collection('users').orderBy('portfolio','desc').limit(20).get();
+    if(snap.empty){board.innerHTML='<p class="small">এখনো কেউ নাই</p>';return}
+    let medals=['🥇','🥈','🥉'],html='<table>',i=0;
+    snap.forEach(doc=>{
+      let d=doc.data();i++;
+      html+=`<tr class="${doc.id==currentUser.uid?'me':''}"><td>${medals[i-1]||i+'.'} ${d.photo?`<img class="rankPhoto" src="${d.photo}">`:''}<b>${d.name||'Trader'}</b>${doc.id==currentUser.uid?' ⭐ তুমি':''}<br><small class="small">🏅 ${d.points||0} points</small></td><td style="text-align:right"><b>$${money(d.portfolio||0)}</b></td></tr>`;
+    });
+    board.innerHTML=html+'</table>';
+  }catch(e){board.innerHTML='<p class="small">❌ র‍্যাংক আনা যায় নাই: '+e.message+'</p>'}
 }
 auth.onAuthStateChanged(async u=>{
   currentUser=u; cloudReady=false;
@@ -105,13 +120,10 @@ auth.onAuthStateChanged(async u=>{
       if(doc.exists){
         let d=doc.data();
         S={bal:d.bal??10000,hold:d.hold||{},hist:d.hist||[],points:d.points||0,name:u.displayName};
-      }else{
-        S.name=u.displayName;
-      }
+      }else{S.name=u.displayName}
     }catch(e){alert('ডাটা আনা যায় নাই: '+e.message);S.name=u.displayName}
-    cloudReady=true;
-  }else{S.name='';document.getElementById('saveStatus').textContent=''}
-  render();
+    cloudReady=true;render();saveCloud();
+  }else{S.name='';document.getElementById('saveStatus').textContent='';render();loadBoard()}
 });
 function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'google_translate_element')}
 </script>
@@ -146,18 +158,16 @@ $('own').textContent='You own: '+(S.hold[cur.s]||0).toFixed(6)+' '+cur.s;
 let h=coins.filter(c=>S.hold[c.s]>1e-9);
 $('hold').innerHTML=h.length?h.map(c=>`<p>🪙 <b>${c.s}</b> ${S.hold[c.s].toFixed(6)} <span class="up">$${money(S.hold[c.s]*c.p)}</span></p>`).join(''):'<p class="small">Empty</p>';
 $('hist').innerHTML=S.hist.length?S.hist.slice(0,12).map(x=>`<p class="small">${x}</p>`).join(''):'<p class="small">No history</p>';
-let b=[['🥇 Rahim',12400],['🥈 Karim',11200],['⭐ '+(S.name||'You'),port],['Sakib',9800]].sort((a,b)=>b[1]-a[1]);
-$('board').innerHTML='<table>'+b.map((x,i)=>`<tr><td>${i+1}. ${x[0]}</td><td style="text-align:right"><b>$${money(x[1])}</b></td></tr>`).join('')+'</table>';
 $('user').textContent=S.name?'✅ Welcome, '+S.name:'';
-localStorage.setItem('tl',JSON.stringify(S));saveCloud()}
+localStorage.setItem('tl',JSON.stringify(S))}
 function trade(d){if(!currentUser)return alert('আগে Gmail দিয়া লগইন করো');let a=+$('amt').value;if(!a)return alert('Write amount');
 if(d>0){if(a>S.bal)return alert('Low balance');S.bal-=a;S.hold[cur.s]=(S.hold[cur.s]||0)+a/cur.p;S.hist.unshift('🟢 BUY '+cur.s+' $'+a)}
 else{if(a>(S.hold[cur.s]||0)*cur.p)return alert('Not enough '+cur.s);S.hold[cur.s]-=a/cur.p;S.bal+=a;S.hist.unshift('🔴 SELL '+cur.s+' $'+a)}
-S.points+=10;render();alert('✅ Done!')}
+S.points+=10;render();saveCloud();alert('✅ Done!')}
 function pct(p){$('amt').value=Math.floor(S.bal*p/100)}
-function addMoney(){S.bal+=1000;render()}
-function quiz(o){$('quizRes').textContent=o?'✅ Correct! +20':'❌ Wrong';if(o)S.points+=20;render()}
-function resetAll(){if(confirm('Reset?')){S={bal:10000,hold:{},hist:[],points:0,name:S.name};render()}}
+function addMoney(){S.bal+=1000;render();saveCloud()}
+function quiz(o){$('quizRes').textContent=o?'✅ Correct! +20':'❌ Wrong';if(o){S.points+=20;render();saveCloud()}}
+function resetAll(){if(confirm('Reset?')){S={bal:10000,hold:{},hist:[],points:0,name:S.name};render();saveCloud()}}
 async function load250(){try{
 let url='https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=24h';
 let d=await(await fetch(url)).json();
