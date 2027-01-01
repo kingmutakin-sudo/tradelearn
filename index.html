@@ -238,4 +238,42 @@ function setLang(bn){let w=document.createTreeWalker(document.body,NodeFilter.SH
 langBtn.onclick=()=>setLang(localStorage.tl_bn!='1');
 </script><script>
 document.addEventListener('click',e=>{let t=e.target.textContent.trim();if(!['Buy','Sell','কিনো','বেচো'].includes(t))return;try{let ctx=new(window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=(t=='Buy'||t=='কিনো')?880:440;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);o.start();o.stop(ctx.currentTime+.3);navigator.vibrate&&navigator.vibrate(80)}catch(err){}});
+</script><button id="menuBtn" style="position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:10000;background:#111827;color:#fff;border:2px solid #f59e0b;padding:12px 22px;border-radius:30px;font-weight:bold;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.5)">☰ Menu</button>
+<div id="menuBox" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:130px;z-index:10000;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:12px;text-align:center;max-width:92%"></div>
+<script>
+setTimeout(()=>{['chartBtn','favBtn','alBtn','lbBtn','thBtn','langBtn'].forEach(id=>{let b=document.getElementById(id);if(b){b.style.position='static';b.style.transform='none';b.style.margin='4px';menuBox.appendChild(b)}})},500);
+menuBtn.onclick=()=>{menuBox.style.display=menuBox.style.display=='none'?'block':'none'};
+</script><button id="bonusBtn" style="background:#16a34a;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">🎁 Bonus</button>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(bonusBtn)},600);
+bonusBtn.onclick=()=>{let today=new Date().toDateString();if(localStorage.tl_bonus==today)return alert('🎁 আজকের Bonus নেওয়া হইছে, কাল আবার আইসো');localStorage.tl_bonus=today;try{cash+=100}catch(e){}try{state.cash+=100}catch(e){}try{save()}catch(e){}try{render()}catch(e){}alert('🎁 অভিনন্দন! $100 Bonus পাইছো')};
+</script><script>
+function drawXp(){let xp=+localStorage.tl_xp||0;let lv=Math.floor(xp/100)+1;let b=document.getElementById('menuBtn');if(b)b.textContent='☰ Menu  ⭐ Lv '+lv+' ('+(xp%100)+'/100)'}
+document.addEventListener('click',e=>{let t=e.target.textContent.trim();if(['Buy','Sell','কিনো','বেচো'].includes(t)){localStorage.tl_xp=(+localStorage.tl_xp||0)+10;drawXp()}});
+setTimeout(drawXp,700);
+</script><button id="newsBtn" style="background:#0ea5e9;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">📰 News</button>
+<div id="newsBox" style="display:none;position:fixed;left:12px;right:12px;top:120px;z-index:10001;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;color:#fff;max-height:60%;overflow:auto"></div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(newsBtn)},600);
+newsBtn.onclick=async()=>{newsBox.style.display=newsBox.style.display=='none'?'block':'none';newsBox.innerHTML='⏳ খবর আসতেছে...';try{let r=await fetch('https://api.coingecko.com/api/v3/search/trending');let d=await r.json();newsBox.innerHTML='<b>🔥 এখন যেই কয়েনগুলা সবাই খুঁজতেছে</b><br><br>'+d.coins.map((c,i)=>(i+1)+'. <b>'+c.item.name+'</b> ('+c.item.symbol+')<br>').join('')}catch(e){newsBox.textContent='খবর আনা গেল না, আবার চেষ্টা করো'}};
+</script><button id="cardBtn" style="background:#db2777;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">📸 Result</button>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(cardBtn)},600);
+cardBtn.onclick=async()=>{let total=0;try{total=portfolio()}catch(e){}let profit=total-10000;let xp=+localStorage.tl_xp||0;
+let c=document.createElement('canvas');c.width=800;c.height=800;let x=c.getContext('2d');
+x.fillStyle='#0f172a';x.fillRect(0,0,800,800);x.fillStyle='#f59e0b';x.font='bold 54px Arial';x.textAlign='center';
+x.fillText('💰 TradeLab',400,140);x.fillStyle='#fff';x.font='bold 44px Arial';
+x.fillText(localStorage.tl_name||'Trader',400,260);x.font='40px Arial';
+x.fillText('Portfolio: '+money(total),400,380);
+x.fillStyle=profit>=0?'#22c55e':'#ef4444';x.font='bold 48px Arial';
+x.fillText((profit>=0?'📈 +':'📉 ')+money(profit),400,490);
+x.fillStyle='#fff';x.font='36px Arial';x.fillText('⭐ Level '+(Math.floor(xp/100)+1),400,600);
+c.toBlob(async b=>{let f=new File([b],'tradelab.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'TradeLab'});else{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tradelab.png';a.click()}}) };
+</script><button id="badgeBtn" style="background:#ca8a04;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">🏅 Badge</button>
+<div id="badgeBox" style="display:none;position:fixed;left:12px;right:12px;top:150px;z-index:10001;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px;color:#fff"></div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(badgeBtn)},600);
+badgeBtn.onclick=()=>{badgeBox.style.display=badgeBox.style.display=='none'?'block':'none';let total=0;try{total=portfolio()}catch(e){}let xp=+localStorage.tl_xp||0;
+let list=[['🛒','প্রথম Buy',xp>0],['📈','প্রথম লাভ',total>10000],['⭐','Level 5',xp>=400],['❤️','Favorite বাছাই',!!localStorage.tl_favs&&localStorage.tl_favs!='[]'],['👤','নাম দিছো',!!localStorage.tl_name],['🎁','Bonus নিছো',!!localStorage.tl_bonus],['💎','ধনী Trader $12,000+',total>=12000]];
+badgeBox.innerHTML='<b>🏅 আমার Badge ('+list.filter(x=>x[2]).length+'/'+list.length+')</b><br><br>'+list.map(x=>'<div style="opacity:'+(x[2]?1:.35)+';padding:8px 0;font-size:17px">'+x[0]+' '+x[1]+(x[2]?' ✅':' 🔒')+'</div>').join('')};
 </script></body></html>
