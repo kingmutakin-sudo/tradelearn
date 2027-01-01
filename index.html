@@ -191,7 +191,7 @@ addEventListener('appinstalled',()=>installBtn.style.display='none');
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 shareBtn.onclick=async()=>{const data={title:'TradeLearn Pro',text:'TradeLearn Pro অ্যাপটা দেখো',url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(location.href);alert('লিংক কপি হইছে')}};
-</svg><button id="chartBtn" style="position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:9999;background:#2563eb;color:#fff;border:0;padding:12px 18px;border-radius:30px;font-weight:bold;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.4)">📈 Chart</button>
+</script><button id="chartBtn" style="position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:9999;background:#2563eb;color:#fff;border:0;padding:12px 18px;border-radius:30px;font-weight:bold;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.4)">📈 Chart</button>
 <div id="chartBox" style="display:none;position:fixed;left:12px;right:12px;bottom:130px;z-index:9999;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;color:#fff">
 <div style="display:flex;justify-content:space-between;font-weight:bold"><span>Portfolio Chart</span><span id="chartVal"></span></div>
 <canvas id="chartCv" width="700" height="320" style="width:100%;height:180px"></canvas>
