@@ -179,4 +179,12 @@ cur=coins[0];makeHist(cur);render();
 }}catch(e){}}
 setInterval(()=>{cur.p*=1+(Math.random()-.5)*.004*speed;cur.h.push(cur.p);cur.h.shift();render()},2500);
 load250();render();
+</script><button id="installBtn" style="position:fixed;right:16px;bottom:16px;z-index:9999;background:#22c55e;color:#fff;border:0;padding:14px 18px;border-radius:30px;font-weight:bold;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.4)">📲 Install App</button>
+<script>
+setInterval(()=>{try{$('bal').textContent=money(portfolio())}catch(e){}},500);
+let installEvent=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+if(matchMedia('(display-mode: standalone)').matches)installBtn.style.display='none';
+installBtn.onclick=async()=>{if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null}else alert('Chrome এর ⋮ মেনু থাইকা Install app চাপ দাও')};
+addEventListener('appinstalled',()=>installBtn.style.display='none');
 </script></body></html>
