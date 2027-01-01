@@ -226,4 +226,16 @@ function drawLb(){let name=localStorage.tl_name||'';let me=0;try{me=portfolio()}
 let list=[['Rahim',12500],['Karim',11200],['Sakib',10400],[name||'You',me],['Nusrat',9600],['Arif',8900]].sort((a,b)=>b[1]-a[1]);
 lbBox.innerHTML='<b>🏆 Leaderboard</b><br><br><input id="lbName" placeholder="তোমার নাম" value="'+name+'" style="padding:10px;border-radius:10px;width:55%"> <button onclick="localStorage.tl_name=lbName.value;drawLb()" style="padding:10px;border-radius:10px;border:0;background:#22c55e;color:#fff;font-weight:bold">Save</button><br><br>'+list.map((x,i)=>(i+1)+'. '+(i==0?'🥇':i==1?'🥈':i==2?'🥉':'')+' '+x[0]+' — '+money(x[1])).join('<br>')}
 lbBtn.onclick=()=>{lbBox.style.display=lbBox.style.display=='none'?'block':'none';drawLb()};
+</script><button id="thBtn" style="position:fixed;right:16px;bottom:130px;z-index:9999;background:#eab308;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,.4)">☀️ Light</button>
+<script>
+function setTheme(light){document.body.style.filter=light?'invert(1) hue-rotate(180deg)':'none';thBtn.textContent=light?'🌙 Dark':'☀️ Light';localStorage.tl_light=light?'1':'0'}
+thBtn.onclick=()=>setTheme(localStorage.tl_light!='1');
+if(localStorage.tl_light=='1')setTheme(true);
+</script><button id="langBtn" style="position:fixed;left:50%;transform:translateX(-50%);top:150px;z-index:9999;background:#0891b2;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,.4)">বাংলা</button>
+<script>
+const words={'Total Balance':'মোট টাকা','Portfolio':'পোর্টফোলিও','Search coins...':'কয়েন খোঁজো...','Buy':'কিনো','Sell':'বেচো','Holdings':'আমার কয়েন','Price':'দাম','Favorite':'পছন্দ','Chart':'চার্ট','Alert':'সতর্ক','Rank':'র‍্যাংক','Light':'আলো','Dark':'অন্ধকার','Share':'শেয়ার','Install App':'অ্যাপ ইনস্টল','Reset':'আবার শুরু'};
+function setLang(bn){let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){let t=n.textContent.trim();if(bn&&words[t])n.textContent=n.textContent.replace(t,words[t]);if(!bn)for(let k in words)if(words[k]==t)n.textContent=n.textContent.replace(t,k)}document.querySelectorAll('input').forEach(i=>{if(words[i.placeholder]&&bn)i.placeholder=words[i.placeholder]});langBtn.textContent=bn?'English':'বাংলা';localStorage.tl_bn=bn?'1':'0'}
+langBtn.onclick=()=>setLang(localStorage.tl_bn!='1');
+</script><script>
+document.addEventListener('click',e=>{let t=e.target.textContent.trim();if(!['Buy','Sell','কিনো','বেচো'].includes(t))return;try{let ctx=new(window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=(t=='Buy'||t=='কিনো')?880:440;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);o.start();o.stop(ctx.currentTime+.3);navigator.vibrate&&navigator.vibrate(80)}catch(err){}});
 </script></body></html>
