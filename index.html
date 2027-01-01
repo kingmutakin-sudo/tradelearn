@@ -219,4 +219,11 @@ favBtn.onclick=()=>{favBox.style.display=favBox.style.display=='none'?'block':'n
 function saveAlert(){let a={s:alCoin.value,p:+alPrice.value};if(!a.p)return alMsg.textContent='আগে দাম লেখো';localStorage.tl_alert=JSON.stringify(a);alMsg.textContent='✅ '+a.s+' $'+a.p+' হইলে জানামু'}
 alBtn.onclick=()=>{alBox.style.display=alBox.style.display=='none'?'block':'none'};
 setInterval(async()=>{try{let a=JSON.parse(localStorage.tl_alert||'null');if(!a)return;let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+a.s+'USDT');let d=await r.json();if(+d.price>=a.p){localStorage.removeItem('tl_alert');navigator.vibrate&&navigator.vibrate(300);alert('🔔 '+a.s+' এখন $'+(+d.price).toLocaleString())}}catch(e){}},10000);
+</script><button id="lbBtn" style="position:fixed;left:16px;bottom:130px;z-index:9999;background:#7c3aed;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,.4)">🏆 Rank</button>
+<div id="lbBox" style="display:none;position:fixed;left:12px;right:12px;bottom:180px;z-index:9999;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;color:#fff"></div>
+<script>
+function drawLb(){let name=localStorage.tl_name||'';let me=0;try{me=portfolio()}catch(e){}
+let list=[['Rahim',12500],['Karim',11200],['Sakib',10400],[name||'You',me],['Nusrat',9600],['Arif',8900]].sort((a,b)=>b[1]-a[1]);
+lbBox.innerHTML='<b>🏆 Leaderboard</b><br><br><input id="lbName" placeholder="তোমার নাম" value="'+name+'" style="padding:10px;border-radius:10px;width:55%"> <button onclick="localStorage.tl_name=lbName.value;drawLb()" style="padding:10px;border-radius:10px;border:0;background:#22c55e;color:#fff;font-weight:bold">Save</button><br><br>'+list.map((x,i)=>(i+1)+'. '+(i==0?'🥇':i==1?'🥈':i==2?'🥉':'')+' '+x[0]+' — '+money(x[1])).join('<br>')}
+lbBtn.onclick=()=>{lbBox.style.display=lbBox.style.display=='none'?'block':'none';drawLb()};
 </script></body></html>
