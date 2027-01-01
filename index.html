@@ -276,4 +276,64 @@ setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(badg
 badgeBtn.onclick=()=>{badgeBox.style.display=badgeBox.style.display=='none'?'block':'none';let total=0;try{total=portfolio()}catch(e){}let xp=+localStorage.tl_xp||0;
 let list=[['🛒','প্রথম Buy',xp>0],['📈','প্রথম লাভ',total>10000],['⭐','Level 5',xp>=400],['❤️','Favorite বাছাই',!!localStorage.tl_favs&&localStorage.tl_favs!='[]'],['👤','নাম দিছো',!!localStorage.tl_name],['🎁','Bonus নিছো',!!localStorage.tl_bonus],['💎','ধনী Trader $12,000+',total>=12000]];
 badgeBox.innerHTML='<b>🏅 আমার Badge ('+list.filter(x=>x[2]).length+'/'+list.length+')</b><br><br>'+list.map(x=>'<div style="opacity:'+(x[2]?1:.35)+';padding:8px 0;font-size:17px">'+x[0]+' '+x[1]+(x[2]?' ✅':' 🔒')+'</div>').join('')};
+</script><button id="candleBtn" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">🕯️ Candle</button>
+<div id="candleBox" style="display:none;position:fixed;left:8px;right:8px;top:110px;z-index:10001;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;color:#fff">
+<select id="cdCoin" onchange="drawCandle()" style="padding:9px;border-radius:10px"><option>BTC</option><option>ETH</option><option>SOL</option><option>BNB</option><option>XRP</option><option>DOGE</option></select>
+<select id="cdTime" onchange="drawCandle()" style="padding:9px;border-radius:10px"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="1h">1h</option><option value="1d">1d</option></select>
+<span id="cdInfo" style="font-weight:bold"></span>
+<canvas id="cdCanvas" width="700" height="420" style="width:100%;margin-top:10px;background:#020617;border-radius:12px"></canvas>
+</div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(candleBtn)},600);
+candleBtn.onclick=()=>{candleBox.style.display=candleBox.style.display=='none'?'block':'none';drawCandle()};
+async function drawCandle(){try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+cdCoin.value+'USDT&interval='+cdTime.value+'&limit=40');
+let d=await r.json();let x=cdCanvas.getContext('2d');x.clearRect(0,0,700,420);
+let hi=Math.max(...d.map(k=>+k[2])),lo=Math.min(...d.map(k=>+k[3]));
+let first=+d[0][1],last=+d[d.length-1][4],pct=((last-first)/first*100).toFixed(2);
+cdInfo.innerHTML=' $'+last.toLocaleString()+' <span style="color:'+(pct>=0?'#22c55e':'#ef4444')+'">'+(pct>=0?'▲ +':'▼ ')+pct+'%</span>';
+let w=700/d.length;
+d.forEach((k,i)=>{let o=+k[1],h=+k[2],l=+k[3],c=+k[4];let up=c>=o;
+let Y=v=>400-(v-lo)/(hi-lo)*380;
+x.strokeStyle=up?'#22c55e':'#ef4444';x.fillStyle=x.strokeStyle;
+x.beginPath();x.moveTo(i*w+w/2,Y(h));x.lineTo(i*w+w/2,Y(l));x.stroke();
+x.fillRect(i*w+2,Math.min(Y(o),Y(c)),w-4,Math.max(3,Math.abs(Y(o)-Y(c))))});
+}catch(e){cdInfo.textContent='লোড হইল না, আবার চেষ্টা করো'}}
+setInterval(()=>{if(candleBox.style.display=='block')drawCandle()},15000);
+</script><script>
+async function drawCandle(){try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+cdCoin.value+'USDT&interval='+cdTime.value+'&limit=40');
+let d=await r.json();let x=cdCanvas.getContext('2d');x.clearRect(0,0,700,420);
+let hi=Math.max(...d.map(k=>+k[2])),lo=Math.min(...d.map(k=>+k[3]));
+let vmax=Math.max(...d.map(k=>+k[5]));
+let first=+d[0][1],last=+d[d.length-1][4],pct=((last-first)/first*100).toFixed(2);
+cdInfo.innerHTML=' $'+last.toLocaleString()+' <span style="color:'+(pct>=0?'#22c55e':'#ef4444')+'">'+(pct>=0?'▲ +':'▼ ')+pct+'%</span>';
+let w=700/d.length;let Y=v=>330-(v-lo)/(hi-lo)*310;
+d.forEach((k,i)=>{let o=+k[1],h=+k[2],l=+k[3],c=+k[4],v=+k[5];let up=c>=o;
+x.strokeStyle=up?'#22c55e':'#ef4444';x.fillStyle=x.strokeStyle;
+x.beginPath();x.moveTo(i*w+w/2,Y(h));x.lineTo(i*w+w/2,Y(l));x.stroke();
+x.fillRect(i*w+2,Math.min(Y(o),Y(c)),w-4,Math.max(3,Math.abs(Y(o)-Y(c))));
+x.globalAlpha=.55;x.fillRect(i*w+2,420-(v/vmax)*70,w-4,(v/vmax)*70);x.globalAlpha=1});
+x.strokeStyle='#eab308';x.lineWidth=3;x.beginPath();
+d.forEach((k,i)=>{if(i<6)return;let ma=d.slice(i-6,i+1).reduce((s,j)=>s+ +j[4],0)/7;
+i==6?x.moveTo(i*w+w/2,Y(ma)):x.lineTo(i*w+w/2,Y(ma))});x.stroke();x.lineWidth=1;
+x.fillStyle='#eab308';x.font='bold 18px Arial';x.fillText('— MA7',10,24);
+}catch(e){cdInfo.textContent='লোড হইল না, আবার চেষ্টা করো'}}
+</script><script>
+document.addEventListener('click',e=>{
+if(e.target.closest('#candleBox,#menuBox,#menuBtn,button,select,input'))return;
+let card=e.target.closest('div');if(!card)return;
+let syms=['BTC','ETH','SOL','BNB','XRP','DOGE','ADA','AVAX','LINK','DOT','MATIC','LTC','TRX','NEAR','UNI','ATOM'];
+let found=syms.find(s=>new RegExp('\\b'+s+'\\b').test(card.textContent));
+if(!found)return;
+if(![...cdCoin.options].some(o=>o.value==found)){let o=document.createElement('option');o.text=found;cdCoin.add(o)}
+cdCoin.value=found;candleBox.style.display='block';drawCandle();
+});
+</script><script>
+setTimeout(()=>{let b=document.createElement('button');b.textContent='⛶ বড়';
+b.style.cssText='padding:9px 14px;border-radius:10px;border:0;background:#f59e0b;color:#fff;font-weight:bold;margin-left:6px';
+b.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();
+else if(candleBox.requestFullscreen)candleBox.requestFullscreen();
+candleBox.style.background='#0f172a';cdCanvas.style.height='78vh'};
+candleBox.insertBefore(b,cdCanvas)},700);
 </script></body></html>
