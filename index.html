@@ -187,4 +187,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
 if(matchMedia('(display-mode: standalone)').matches)installBtn.style.display='none';
 installBtn.onclick=async()=>{if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null}else alert('Chrome এর ⋮ মেনু থাইকা Install app চাপ দাও')};
 addEventListener('appinstalled',()=>installBtn.style.display='none');
+</script><button id="shareBtn" style="position:fixed;left:16px;bottom:16px;z-index:9999;background:#334155;color:#fff;border:0;padding:14px 18px;border-radius:30px;font-weight:bold;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.4)">↗ Share</button>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+shareBtn.onclick=async()=>{const data={title:'TradeLearn Pro',text:'TradeLearn Pro অ্যাপটা দেখো',url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(location.href);alert('লিংক কপি হইছে')}};
 </script></body></html>
