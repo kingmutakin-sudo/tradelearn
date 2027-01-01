@@ -208,4 +208,15 @@ let favs=[];try{favs=JSON.parse(localStorage.tl_favs||'[]')}catch(e){}
 function drawFavs(){favBox.innerHTML='<b>⭐ Favorite Coins</b><br><br>'+['BTC','ETH','SOL','BNB','XRP','ADA','DOGE'].map(s=>'<button onclick="toggleFav(\''+s+'\')" style="margin:4px;padding:10px 14px;border-radius:20px;border:0;font-weight:bold;background:'+(favs.includes(s)?'#f59e0b':'#334155')+';color:#fff">'+(favs.includes(s)?'⭐ ':'☆ ')+s+'</button>').join('')}
 function toggleFav(s){favs=favs.includes(s)?favs.filter(x=>x!=s):[...favs,s];localStorage.tl_favs=JSON.stringify(favs);drawFavs()}
 favBtn.onclick=()=>{favBox.style.display=favBox.style.display=='none'?'block':'none';drawFavs()};
+</script><button id="alBtn" style="position:fixed;left:16px;top:150px;z-index:9999;background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,.4)">🔔 Alert</button>
+<div id="alBox" style="display:none;position:fixed;left:12px;right:12px;top:200px;z-index:9999;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;color:#fff">
+<b>🔔 Price Alert</b><br><br>
+<select id="alCoin" style="padding:10px;border-radius:10px"><option>BTC</option><option>ETH</option><option>SOL</option><option>BNB</option><option>XRP</option><option>ADA</option><option>DOGE</option></select>
+<input id="alPrice" type="number" placeholder="Target price $" style="padding:10px;border-radius:10px;width:45%">
+<button onclick="saveAlert()" style="padding:10px 14px;border-radius:10px;border:0;background:#22c55e;color:#fff;font-weight:bold">Set</button>
+<div id="alMsg" style="margin-top:10px"></div></div>
+<script>
+function saveAlert(){let a={s:alCoin.value,p:+alPrice.value};if(!a.p)return alMsg.textContent='আগে দাম লেখো';localStorage.tl_alert=JSON.stringify(a);alMsg.textContent='✅ '+a.s+' $'+a.p+' হইলে জানামু'}
+alBtn.onclick=()=>{alBox.style.display=alBox.style.display=='none'?'block':'none'};
+setInterval(async()=>{try{let a=JSON.parse(localStorage.tl_alert||'null');if(!a)return;let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+a.s+'USDT');let d=await r.json();if(+d.price>=a.p){localStorage.removeItem('tl_alert');navigator.vibrate&&navigator.vibrate(300);alert('🔔 '+a.s+' এখন $'+(+d.price).toLocaleString())}}catch(e){}},10000);
 </script></body></html>
