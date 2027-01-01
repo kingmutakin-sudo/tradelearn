@@ -396,4 +396,34 @@ setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(inst
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 let installEvent;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;installBtn.style.display='inline-block'});
 installBtn.onclick=()=>{if(installEvent)installEvent.prompt();else alert('Chrome এর ⋮ মেনু থাইকা Add to Home screen চাপ দাও')};
+</script><button id="curBtn" style="background:#d97706;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">💱 $ USD</button>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(curBtn)},600);
+const curs=[['$','USD',1],['৳','BDT',120],['₹','INR',83],['€','EUR',0.92],['£','GBP',0.79],['¥','JPY',155]];
+let cur=JSON.parse(localStorage.tl_cur||'["$","USD",1]');
+curBtn.textContent='💱 '+cur[0]+' '+cur[1];
+function convertMoney(){if(cur[2]==1)return;let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+while(n=w.nextNode()){n.textContent=n.textContent.replace(/\$([\d,]+\.?\d*)/g,(m,v)=>cur[0]+Math.round(parseFloat(v.replace(/,/g,''))*cur[2]).toLocaleString())}}
+setInterval(convertMoney,1500);
+curBtn.onclick=()=>{let i=curs.findIndex(c=>c[1]==cur[1]);cur=curs[(i+1)%curs.length];
+localStorage.tl_cur=JSON.stringify(cur);location.reload()};
+</script><button id="flagBtn" style="background:#475569;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">🏳️ দেশ</button>
+<div id="flagBox" style="display:none;position:fixed;left:12px;right:12px;top:150px;z-index:10001;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:18px;color:#fff;text-align:center">
+<b>তোমার দেশ বাছো</b><div id="flagList" style="font-size:38px;line-height:1.7;margin-top:10px"></div></div>
+<div id="myFlag" style="position:fixed;left:12px;top:12px;z-index:9999;font-size:34px"></div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(flagBtn)},600);
+const flags=['🇧🇩','🇮🇳','🇵🇰','🇳🇵','🇱🇰','🇺🇸','🇬🇧','🇸🇦','🇦🇪','🇶🇦','🇰🇼','🇲🇾','🇸🇬','🇮🇩','🇹🇭','🇯🇵','🇰🇷','🇨🇳','🇹🇷','🇪🇬','🇳🇬','🇰🇪','🇿🇦','🇧🇷','🇲🇽','🇪🇸','🇫🇷','🇩🇪','🇮🇹','🇨🇦','🇦🇺','🌍'];
+myFlag.textContent=localStorage.tl_flag||'';
+flagBtn.onclick=()=>{flagBox.style.display=flagBox.style.display=='none'?'block':'none';
+flagList.innerHTML=flags.map(f=>'<span onclick="pickFlag(\''+f+'\')" style="cursor:pointer;margin:4px">'+f+'</span>').join('')};
+function pickFlag(f){localStorage.tl_flag=f;myFlag.textContent=f;flagBox.style.display='none';alert(f+' সেট হইছে!')}
+</script><button id="themeBtn" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">☀️ Light</button>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(themeBtn)},600);
+function applyTheme(){let light=localStorage.tl_theme=='light';
+document.body.style.filter=light?'invert(1) hue-rotate(180deg)':'';
+themeBtn.textContent=light?'🌙 Dark':'☀️ Light'}
+themeBtn.onclick=()=>{localStorage.tl_theme=localStorage.tl_theme=='light'?'dark':'light';applyTheme()};
+applyTheme();
 </script></body></html>
