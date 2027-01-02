@@ -458,4 +458,51 @@ if(/buy|কিন/i.test(b.textContent))setTimeout(()=>{sirBox.style.display='bl
 <meta property="og:description" content="আসল টাকা ছাড়া Crypto Trading শিখো, বন্ধুদের সাথে খেলো!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kingmutakin-sudo.github.io/tradelearn/">
-<link rel="canonical" href="https://kingmutakin-sudo.github.io/tradelearn/"></body></html>
+<link rel="canonical" href="https://kingmutakin-sudo.github.io/tradelearn/"><button id="storyBtn" style="background:#db2777;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">🎬 গল্প</button>
+<div id="storyBox" style="display:none;position:fixed;left:12px;right:12px;top:110px;z-index:10002;background:linear-gradient(160deg,#1e1b4b,#0f172a);border:2px solid #db2777;border-radius:20px;padding:20px;color:#fff;text-align:center">
+<div id="storyEmoji" style="font-size:64px"></div>
+<b id="storyTitle" style="font-size:21px"></b>
+<p id="storyText" style="line-height:1.8;color:#e2e8f0"></p>
+<div id="storyDots" style="letter-spacing:5px;margin:10px"></div>
+<button onclick="nextStory()" style="padding:13px 26px;border:0;border-radius:14px;background:#db2777;color:#fff;font-weight:bold;font-size:16px">পরের গল্প ▶</button>
+</div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(storyBtn)},600);
+const stories=[
+['🏡','অধ্যায় 1: গ্রামের ছেলে','রাজশাহীর এক গ্রামে থাকতো এক ছেলে। তার স্বপ্ন, একদিন বড় Trader হবে। পকেটে মাত্র $10,000 খেলার টাকা।'],
+['📱','অধ্যায় 2: প্রথম ফোন','সে প্রথমবার BTC এর Chart দেখলো। সবুজ আর লাল Candle দেইখা অবাক! এইগুলা কি বলে?'],
+['😢','অধ্যায় 3: প্রথম ক্ষতি','লোভে পইড়া সব টাকা একবারে দিলো, ক্ষতি হইলো। সে শিখলো, তাড়াহুড়া মানেই বিপদ।'],
+['👨‍🏫','অধ্যায় 4: AI স্যার','তখনই আসলো AI স্যার। সে শিখাইলো অল্প অল্প কইরা কিনতে, Stop Loss দিতে।'],
+['📈','অধ্যায় 5: প্রথম লাভ','ধৈর্য ধইরা সে প্রথম লাভ করলো! বন্ধুরা অবাক, কেমনে পারলি?'],
+['⚔️','অধ্যায় 6: বন্ধু Battle','এবার বন্ধুদের সাথে লড়াই। 5 মিনিটে কে বেশি লাভ করে, সেই হবে চ্যাম্পিয়ন।'],
+['👑','অধ্যায় 7: TradeLearn King','অনেক শিখা, অনেক ধৈর্যের পর সে হইলো TradeLearn King। তুমিও পারবা!']];
+let storyI=+localStorage.tl_story||0;
+function showStory(){let s=stories[storyI];storyEmoji.textContent=s[0];storyTitle.textContent=s[1];storyText.textContent=s[2];
+storyDots.textContent=stories.map((_,i)=>i<=storyI?'●':'○').join('')}
+storyBtn.onclick=()=>{storyBox.style.display=storyBox.style.display=='none'?'block':'none';showStory()};
+function nextStory(){if(storyI<stories.length-1){storyI++;localStorage.tl_story=storyI;showStory();
+try{cash+=50}catch(e){}try{state.cash+=50}catch(e){}try{save()}catch(e){}try{render()}catch(e){}
+alert('🎉 গল্প পড়ার জন্য $50 পাইছো!')}else alert('👑 গল্প শেষ! তুমিই এখন King!')}
+</script><button id="battleBtn" style="background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">⚔️ Battle</button>
+<div id="battleBox" style="display:none;position:fixed;left:12px;right:12px;top:120px;z-index:10002;background:#0f172a;border:2px solid #dc2626;border-radius:20px;padding:20px;color:#fff;text-align:center">
+<b style="font-size:20px">⚔️ 5 মিনিটের Battle</b>
+<p style="color:#cbd5e1;line-height:1.7">দুই বন্ধু একসাথে শুরু করো। 5 মিনিটে যার লাভ বেশি, সে জিতবে!</p>
+<div id="battleMsg" style="font-size:18px;margin:12px"></div>
+<button onclick="startBattle()" style="padding:13px 24px;border:0;border-radius:14px;background:#dc2626;color:#fff;font-weight:bold;font-size:16px">▶ Battle শুরু</button><br><br>
+<input id="friendProfit" type="number" placeholder="বন্ধুর লাভ $ লেখো" style="padding:12px;border-radius:12px;border:0;width:75%;text-align:center">
+<button onclick="checkWin()" style="padding:12px;border:0;border-radius:12px;background:#eab308;font-weight:bold;margin-top:8px">কে জিতলো?</button>
+</div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(battleBtn)},600);
+battleBtn.onclick=()=>battleBox.style.display=battleBox.style.display=='none'?'block':'none';
+function myCash(){try{return cash}catch(e){}try{return state.cash}catch(e){}return 10000}
+let battleStart=0,myProfit=0;
+function startBattle(){battleStart=myCash();let left=300;battleBox.style.display='none';
+alert('⚔️ Battle শুরু! এখন Buy/Sell করো, 5 মিনিট সময়!');
+let t=setInterval(()=>{left--;if(left==60)alert('⏳ আর 1 মিনিট বাকি!');
+if(left>0)return;clearInterval(t);myProfit=Math.round(myCash()-battleStart);
+battleBox.style.display='block';
+battleMsg.innerHTML='🏁 শেষ!<br>তোমার লাভ: <b style="color:'+(myProfit>=0?'#22c55e':'#ef4444')+'">$'+myProfit+'</b><br><small>এইটা বন্ধুকে পাঠাও</small>'},1000)}
+function checkWin(){let f=+friendProfit.value||0;
+alert(myProfit>f?'🏆 তুমি জিতছো! বন্ধুরে হারাইছো!':myProfit<f?'😢 বন্ধু জিতছে, আবার চেষ্টা করো!':'🤝 ড্র হইছে! দুইজনই সমান!')}
+</script></body></html>
