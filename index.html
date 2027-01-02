@@ -426,4 +426,36 @@ document.body.style.filter=light?'invert(1) hue-rotate(180deg)':'';
 themeBtn.textContent=light?'🌙 Dark':'☀️ Light'}
 themeBtn.onclick=()=>{localStorage.tl_theme=localStorage.tl_theme=='light'?'dark':'light';applyTheme()};
 applyTheme();
-</script></body></html>
+</script><button id="sirBtn" style="background:#0ea5e9;color:#fff;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">🤖 AI স্যার</button>
+<div id="sirBox" style="display:none;position:fixed;left:12px;right:12px;bottom:90px;z-index:10002;background:#0f172a;border:2px solid #0ea5e9;border-radius:20px;padding:18px;color:#fff;box-shadow:0 10px 40px #000">
+<div style="font-size:42px;text-align:center">👨‍🏫</div>
+<b style="display:block;text-align:center;font-size:19px">আমি তোমার AI স্যার</b>
+<div id="sirMsg" style="background:#1e293b;border-radius:14px;padding:14px;margin:12px 0;line-height:1.7">আসসালামু আলাইকুম! নিচের একটা বোতাম চাপ দাও, আমি সহজ বাংলায় বুঝাইয়া দিমু।</div>
+<button onclick="sirSay('buy')" style="padding:11px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:bold;margin:3px">এখন কিনবো?</button>
+<button onclick="sirSay('sell')" style="padding:11px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:bold;margin:3px">এখন বেচবো?</button>
+<button onclick="sirSay('risk')" style="padding:11px;border:0;border-radius:12px;background:#eab308;color:#000;font-weight:bold;margin:3px">⚠️ ঝুঁকি কত?</button>
+<button onclick="sirSay('tip')" style="padding:11px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:bold;margin:3px">💡 টিপস দাও</button>
+</div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(sirBtn)},600);
+sirBtn.onclick=()=>sirBox.style.display=sirBox.style.display=='none'?'block':'none';
+async function sirSay(type){sirMsg.textContent='⏳ Chart দেখতেছি...';
+try{let r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');let d=await r.json();
+let pct=+d.priceChangePercent,price=+d.lastPrice;
+if(type=='buy')sirMsg.innerHTML=pct>1?'📈 BTC আজ <b>'+pct.toFixed(2)+'%</b> বাড়ছে, মানে ক্রেতারা শক্তিশালী। তবে একবারে সব টাকা দিও না, অল্প দিয়া শুরু করো।':'📉 BTC আজ <b>'+pct.toFixed(2)+'%</b> , বাজার দুর্বল। তাড়াহুড়া কইরা কিনো না, দাম স্থির হওয়া পর্যন্ত অপেক্ষা করো।';
+if(type=='sell')sirMsg.innerHTML='💰 বেচার আগে দেখো তোমার লাভ কত। লাভ থাকলে অর্ধেক বেইচা লাভ পকেটে নাও, বাকিটা থাকুক। এইটাই বুদ্ধিমান Trader এর কাজ।';
+if(type=='risk')sirMsg.innerHTML='⚠️ একটা Trade এ মোট টাকার <b>10% এর বেশি</b> দিও না। BTC এখন $'+price.toLocaleString()+'। Stop Loss দিলে বড় ক্ষতি থাইকা বাঁচবা।';
+if(type=='tip'){let tips=['সবুজ Candle মানেই কিনবা না, পরের Candle টাও দেখো।','ভয়ে বেচা আর লোভে কেনা, এই দুইটাই সবচাইতে বড় ভুল।','লাভ হইলে লিখা রাখো কেন হইলো, ক্ষতি হইলেও লিখো।','Chart লাল দেখলেই ভয় পাইও না, বড় ছবিটা দেখো।'];
+sirMsg.textContent='💡 '+tips[Math.floor(Math.random()*tips.length)]}
+}catch(e){sirMsg.textContent='নেট সমস্যা, আবার চেষ্টা করো।'}}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;
+if(/buy|কিন/i.test(b.textContent))setTimeout(()=>{sirBox.style.display='block';sirSay('buy')},800)});
+</script><title>TradeLearn Pro - Crypto Trading Game | BTC ETH শিখো ফ্রিতে</title>
+<meta name="description" content="TradeLearn Pro তে আসল টাকা ছাড়া $10,000 দিয়া Crypto Trading শিখো। BTC, ETH Buy Sell, Candle Chart, Prediction, Level আর Badge সহ ফ্রি Trading Game।">
+<meta name="keywords" content="TradeLearn Pro, crypto trading game, BTC game, trading শিখো, bitcoin game bangladesh">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="📈 TradeLearn Pro">
+<meta property="og:description" content="আসল টাকা ছাড়া Crypto Trading শিখো, বন্ধুদের সাথে খেলো!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kingmutakin-sudo.github.io/tradelearn/">
+<link rel="canonical" href="https://kingmutakin-sudo.github.io/tradelearn/"></body></html>
