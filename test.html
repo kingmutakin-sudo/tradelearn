@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeLearn Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial;padding-bottom:85px}
+.top{padding:14px}.bal{background:#1e293b;display:inline-block;padding:8px 14px;border-radius:20px}
+.coins{display:flex;gap:8px;overflow-x:auto;padding:12px}
+.coins button{background:#1e293b;color:#fff;border:0;padding:10px 16px;border-radius:20px;white-space:nowrap}
+.coins .on{background:#22c55e}
+.coin{font-size:24px;font-weight:bold;padding:0 14px}
+canvas{width:100%;height:360px;display:block}
+.trade{display:flex;gap:10px;padding:10px}
+.sell,.buy{flex:1;border:0;border-radius:12px;padding:16px;color:#fff;font-size:18px}
+.sell{background:#7f1d3a}.buy{background:#14532d}
+.card{background:#111c30;margin:12px;padding:16px;border-radius:16px;line-height:1.6}
+.bar{display:flex;height:8px;border-radius:10px;overflow:hidden}.bar div:first-child{background:#22c55e;width:50%}.bar div:last-child{background:#ef4444;width:50%}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0f172a;display:flex;justify-content:space-around;padding:12px 0;font-size:13px;text-align:center}
+</style></head><body>
+
+<div class="top"><div class="bal">💵 ডেমো $<span id="bal">10000</span></div></div>
+<div class="coins" id="coins"></div>
+<div class="coin" id="name"></div>
+<div style="padding:6px 14px">দাম: $<b id="price"></b> &nbsp; আমার আছে: <b id="own">0</b></div>
+
+<canvas id="chart"></canvas>
+
+<div class="trade">
+<button class="sell" onclick="trade('sell')">বিক্রয়</button>
+<button class="buy" onclick="trade('buy')">ক্রয়</button>
+</div>
+<div style="text-align:center" id="msg">প্রতিবার $100 ডেমো ট্রেড হইবে</div>
+
+<div class="card"><b>🤖 এআই ওভারভিউ</b><br><span id="ai"></span></div>
+<div class="card"><b>মার্কেটের ভাবপ্রবণতা</b><br>50% ক্রয় &nbsp;|&nbsp; বিক্রয় 50%
+<div class="bar"><div></div><div></div></div></div>
+
+<div class="nav"><div>🏠<br>হোম</div><div>📊<br>মার্কেট</div><div>⇅<br>ট্রেড</div><div>💼<br>পোর্টফোলিও</div><div>☰<br>আরো</div></div>
+
+<script>
+let balance=10000,current='GOLD';
+let assets={
+GOLD:{n:'🟡 GOLD',p:3575,own:0},BTC:{n:'🟠 Bitcoin',p:97000,own:0},
+ETH:{n:'🔵 Ethereum',p:3400,own:0},SOL:{n:'🟣 Solana',p:210,own:0},
+XRP:{n:'⚪ XRP',p:2.4,own:0},DOGE:{n:'🟡 Dogecoin',p:.32,own:0},
+ADA:{n:'🔵 Cardano',p:.95,own:0},BNB:{n:'🟡 BNB',p:690,own:0}
+};
+for(let k in assets){let a=assets[k];a.c=[];
+for(let i=0;i<45;i++){let o=a.p,c=o*(1+(Math.random()-.48)*.008);
+a.c.push({o,c,h:Math.max(o,c)*1.002,l:Math.min(o,c)*.998});a.p=c}}
+
+function coins(){document.getElementById('coins').innerHTML=
+Object.keys(assets).map(k=>`<button class="${k==current?'on':''}" onclick="current='${k}';draw()">${k}</button>`).join('')}
+
+function draw(){coins();let a=assets[current];
+name.innerText=a.n;price.innerText=a.p.toFixed(a.p<10?4:2);
+own.innerText=a.own.toFixed(5);bal.innerText=balance.toFixed(2);
+ai.innerText=a.n+' এর চার্ট দেখো। তাড়াহুড়া কইরা কিনো না, এইটা শেখার ডেমো, আসল টাকা না।';
+let cv=chart,x=cv.getContext('2d');cv.width=cv.offsetWidth;cv.height=360;
+let all=a.c.flatMap(k=>[k.h,k.l]),min=Math.min(...all),max=Math.max(...all),W=cv.width-70;
+x.fillStyle='#94a3b8';x.font='12px Arial';
+for(let i=0;i<6;i++){let p=min+(max-min)*i/5,y=330-(p-min)/(max-min)*310;
+x.fillText(p.toFixed(p<10?3:0),W+5,y)}
+let w=W/a.c.length,y=p=>330-(p-min)/(max-min)*310;
+a.c.forEach((k,i)=>{let col=k.c>=k.o?'#22c55e':'#ef4444';
+x.strokeStyle=col;x.fillStyle=col;x.beginPath();
+x.moveTo(i*w+w/2,y(k.h));x.lineTo(i*w+w/2,y(k.l));x.stroke();
+x.fillRect(i*w+2,Math.min(y(k.o),y(k.c)),w-4,Math.max(3,Math.abs(y(k.o)-y(k.c))))})}
+
+function trade(t){let a=assets[current];
+if(t=='buy'){if(balance<100)return msg.innerText='ব্যালেন্স নাই';
+balance-=100;a.own+=100/a.p;msg.innerText='✅ $100 এর '+current+' কিনলা (ডেমো)'}
+else{if(a.own*a.p<100)return msg.innerText='বেচার মতো নাই';
+a.own-=100/a.p;balance+=100;msg.innerText='✅ $100 এর '+current+' বেচলা (ডেমো)'}draw()}
+
+setInterval(()=>{for(let k in assets){let a=assets[k],o=a.p,
+c=o*(1+(Math.random()-.48)*.006);
+a.c.push({o,c,h:Math.max(o,c)*1.001,l:Math.min(o,c)*.999});a.c.shift();a.p=c}draw()},2000);
+draw();
+</script></body></html>
