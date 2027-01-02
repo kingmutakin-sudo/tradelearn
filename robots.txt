@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kingmutakin-sudo.github.io/tradelearn/sitemap.xml
