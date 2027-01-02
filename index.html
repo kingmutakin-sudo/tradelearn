@@ -505,4 +505,21 @@ battleBox.style.display='block';
 battleMsg.innerHTML='🏁 শেষ!<br>তোমার লাভ: <b style="color:'+(myProfit>=0?'#22c55e':'#ef4444')+'">$'+myProfit+'</b><br><small>এইটা বন্ধুকে পাঠাও</small>'},1000)}
 function checkWin(){let f=+friendProfit.value||0;
 alert(myProfit>f?'🏆 তুমি জিতছো! বন্ধুরে হারাইছো!':myProfit<f?'😢 বন্ধু জিতছে, আবার চেষ্টা করো!':'🤝 ড্র হইছে! দুইজনই সমান!')}
+</script><button id="boardBtn" style="background:#eab308;color:#000;border:0;padding:10px 14px;border-radius:30px;font-weight:bold;margin:4px">🏆 Leaderboard</button>
+<div id="boardBox" style="display:none;position:fixed;left:12px;right:12px;top:100px;z-index:10002;background:#0f172a;border:2px solid #eab308;border-radius:20px;padding:20px;color:#fff">
+<b style="font-size:20px;display:block;text-align:center">🏆 সেরা Trader</b>
+<div id="boardList" style="margin-top:14px;line-height:2"></div>
+<button onclick="joinBoard()" style="width:100%;padding:13px;border:0;border-radius:14px;background:#eab308;font-weight:bold;font-size:16px;margin-top:12px">➕ আমার নাম দাও</button>
+</div>
+<script>
+setTimeout(()=>{let m=document.getElementById('menuBox');if(m)m.appendChild(boardBtn)},600);
+function boardCash(){try{return cash}catch(e){}try{return state.cash}catch(e){}return 10000}
+let players=JSON.parse(localStorage.tl_board||'[{"n":"Rahim 🇧🇩","p":2450},{"n":"Karim 🇧🇩","p":1820},{"n":"Sakib 🇧🇩","p":1210},{"n":"Arif 🇮🇳","p":860},{"n":"Tanvir 🇧🇩","p":540}]');
+function showBoard(){players.sort((a,b)=>b.p-a.p);
+boardList.innerHTML=players.slice(0,10).map((x,i)=>'<div style="display:flex;justify-content:space-between;background:#1e293b;border-radius:12px;padding:8px 14px;margin:6px 0"><span>'+['🥇','🥈','🥉'][i]+' '+(i>2?(i+1)+'. ':'')+x.n+'</span><b style="color:#22c55e">$'+x.p.toLocaleString()+'</b></div>').join('')}
+boardBtn.onclick=()=>{boardBox.style.display=boardBox.style.display=='none'?'block':'none';showBoard()};
+function joinBoard(){let name=prompt('তোমার নাম লেখো');if(!name)return;
+let flag=localStorage.tl_flag||'🇧🇩';let profit=Math.round(boardCash()-10000);
+players=players.filter(x=>!x.me);players.push({n:name+' '+flag,p:profit,me:1});
+localStorage.tl_board=JSON.stringify(players);showBoard();alert('🏆 তুমি Leaderboard এ উঠছো! লাভ $'+profit)}
 </script></body></html>
